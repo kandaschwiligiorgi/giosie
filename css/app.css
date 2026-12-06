@@ -183,6 +183,10 @@ main {
 .sync-form { margin-top: 12px; padding: 2px 0 2px 12px; border-left: 3px solid var(--brand); }
 .sync-msg { margin-top: 10px; font-weight: 600; line-height: 1.35; }
 
+/* Neue Version */
+.update-banner { border: 2px solid var(--brand); }
+.update-banner .small { margin: 4px 0 10px; }
+
 /* Als App speichern */
 .install-card { position: relative; border: 1px solid var(--brand); background: var(--brand-soft); }
 .install-card > b { display: block; padding-right: 36px; }

@@ -1,7 +1,7 @@
 /* Giosie – Oberfläche */
 "use strict";
 
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 // syncMode: "" | "code" | "setup" (gewählter Weg beim Verbinden), syncErr: Fehler beim Verbinden (bleibt stehen)
 const ui = { page: "uebersicht", period: "all", edit: {}, form: {}, syncMode: "", syncErr: "", syncVal: { code: "", url: "" } };
 const $ = s => document.querySelector(s);
@@ -111,6 +111,70 @@ async function installApp() {
   render();
 }
 
+// ======================================================================
+// Updates: neue Version bei GitHub finden und sofort laden
+// (Die App vom Home-Bildschirm hat keinen „Neu laden“-Knopf – deshalb dieser.)
+// ======================================================================
+const UPDATE_EVERY_MS = 5 * 60 * 1000;
+const upd = { latest: "", state: "", checking: false, lastCheck: 0 };   // state: "" | "latest" | "new" | "offline"
+
+async function checkForUpdate(manual) {
+  if (upd.checking) return;
+  upd.checking = true; upd.lastCheck = Date.now();
+  if (manual) render();
+  try {
+    // Zahl am Ende umgeht jeden Zwischenspeicher (Handy, Service Worker, GitHub)
+    const res = await fetch("js/app.js?update-check=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("http " + res.status);
+    const m = (await res.text()).match(/const APP_VERSION = "([^"]+)"/);
+    if (!m) throw new Error("format");
+    upd.latest = m[1];
+    upd.state = m[1] !== APP_VERSION ? "new" : "latest";
+  } catch (e) {
+    if (manual) upd.state = "offline";
+  }
+  upd.checking = false;
+  if (manual || upd.state === "new") { if (isTyping()) pendingRender = true; else render(); }
+}
+
+async function updateNow(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = tr("Update wird geladen …"); }
+  try {
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 4000))]);
+  } catch (e) { /* egal – Neuladen holt die Dateien trotzdem frisch aus dem Netz */ }
+  location.reload();
+}
+
+function updateBanner() {
+  if (upd.state !== "new") return "";
+  return `<section class="card update-banner">
+    <b>✨ ${tr("Neue Version {v} ist da.", { v: esc(upd.latest) })}</b>
+    <p class="small">${tr("Deine Einträge bleiben beim Aktualisieren erhalten.")}</p>
+    <button type="button" class="btn primary block" data-act="update-now">⬇️ ${tr("Jetzt aktualisieren")}</button></section>`;
+}
+
+function renderUpdateCard() {
+  const info = upd.checking ? ["", tr("Suche nach Updates …")]
+    : upd.state === "new" ? ["good", "✨ " + tr("Neue Version {v} ist da.", { v: esc(upd.latest) })]
+    : upd.state === "latest" ? ["good", "✓ " + tr("Du hast die neueste Version.")]
+    : upd.state === "offline" ? ["bad", "⚠ " + tr("Keine Internetverbindung. Bitte später nochmal versuchen.")]
+    : null;
+  return `<section class="card"><h2>🔄 ${tr("Updates")}</h2>
+    <p class="small">${tr("Installierte Version: {v}", { v: APP_VERSION })}</p>
+    ${info ? `<p class="sync-state ${info[0]}">${info[1]}</p>` : ""}
+    ${upd.state === "new"
+      ? `<button type="button" class="btn primary block" data-act="update-now">⬇️ ${tr("Jetzt aktualisieren")}</button>`
+      : `<button type="button" class="btn block" data-act="update-check"${upd.checking ? " disabled" : ""}>🔄 ${tr("Nach Updates suchen")}</button>`}
+    <p class="small">${tr("Nach dem Hochladen bei GitHub dauert es 1–2 Minuten, bis die neue Version gefunden wird. Deine Einträge bleiben beim Aktualisieren erhalten.")}</p>
+  </section>`;
+}
+
+// Von selbst nachsehen: kurz nach dem Start und wenn man in die App zurückkehrt (höchstens alle 5 Minuten)
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && navigator.onLine !== false && Date.now() - upd.lastCheck > UPDATE_EVERY_MS) checkForUpdate(false);
+});
+
 /** Jahresauswahl – erst sichtbar, wenn es Einträge aus mehr als einem Jahr gibt */
 function periodChips() {
   const years = yearsInData();
@@ -124,7 +188,7 @@ const periodSuffix = () => (ui.period === "all" ? "" : " · " + ui.period);
 function renderOverview() {
   const s = summary(ui.period);
   const neg = s.gewinn < 0;
-  let h = installCard() + periodChips();
+  let h = updateBanner() + installCard() + periodChips();
 
   if (!alive().length) {
     h += `<section class="card welcome"><h2>${tr("Willkommen bei Giosie")}</h2>
@@ -387,6 +451,8 @@ function renderData() {
       <p class="small">${tr("Schick den Link zu Giosie, z. B. an Freunde oder Kollegen. Sie bekommen nur die leere App – deine Zahlen werden nicht mitgeschickt.")}</p>
       <button type="button" class="btn primary block" data-act="share-app">📤 ${tr("App mit Freunden teilen")}</button></section>
 
+    ${renderUpdateCard()}
+
     <section class="card"><h2>${tr("Sprache")}</h2>
       <div class="chips">
         <button type="button" class="chip${LANG === "de" ? " on" : ""}" data-act="lang" data-lang="de" lang="de">Deutsch</button>
@@ -639,6 +705,10 @@ document.addEventListener("click", ev => {
     shareText({ text: inviteText() }, tr("Einladung kopiert – jetzt z. B. in WhatsApp einfügen."), el);
   } else if (act === "share-app") {
     shareApp(el);
+  } else if (act === "update-check") {
+    checkForUpdate(true);
+  } else if (act === "update-now") {
+    updateNow(el);
   } else if (act === "install") {
     installApp();
   } else if (act === "install-off") {
@@ -703,6 +773,7 @@ document.addEventListener("submit", ev => {
 // ======================================================================
 render();
 runSync(false);
+setTimeout(() => { if (navigator.onLine !== false) checkForUpdate(false); }, 4000);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});

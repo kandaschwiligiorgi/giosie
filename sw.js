@@ -1,6 +1,6 @@
 /* Giosie Service Worker: macht die App offline nutzbar.
  * Bei jedem Update die Versionsnummer unten erhöhen, damit das iPhone die neuen Dateien holt. */
-const CACHE = "giosie-v1.3.0";
+const CACHE = "giosie-v1.4.0";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "css/app.css",
   "js/i18n.js", "js/store.js", "js/sync.js", "js/app.js",
@@ -20,7 +20,9 @@ self.addEventListener("activate", e => {
 // Erst Netz (immer frisch), bei Offline aus dem Cache
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  if (url.search) return;   // z. B. die Update-Prüfung (…?update-check=…): direkt ans Netz, nichts speichern
   e.respondWith(
     fetch(req, { cache: "no-cache" }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }

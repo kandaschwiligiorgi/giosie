@@ -253,6 +253,20 @@ const I18N = {
   "Giosie – Einnahmen und Ausgaben für den Maschinen-Import. Kostenlos, ohne Konto. Den Link in Safari (iPhone) oder Chrome (Android) öffnen und als App speichern:":
     "Giosie – შემოსავლები და ხარჯები დანადგარების იმპორტისთვის. უფასოდ, ანგარიშის გარეშე. გახსენით ბმული Safari-ში (iPhone) ან Chrome-ში (Android) და შეინახეთ აპად:",
 
+  // Updates
+  "Updates": "განახლებები",
+  "Installierte Version: {v}": "დაყენებული ვერსია: {v}",
+  "Nach Updates suchen": "განახლების შემოწმება",
+  "Suche nach Updates …": "მიმდინარეობს შემოწმება …",
+  "Du hast die neueste Version.": "თქვენ გაქვთ უახლესი ვერსია.",
+  "Neue Version {v} ist da.": "ხელმისაწვდომია ახალი ვერსია {v}.",
+  "Jetzt aktualisieren": "ახლავე განახლება",
+  "Update wird geladen …": "განახლება იტვირთება …",
+  "Keine Internetverbindung. Bitte später nochmal versuchen.": "ინტერნეტთან კავშირი არ არის. გთხოვთ, სცადოთ მოგვიანებით.",
+  "Deine Einträge bleiben beim Aktualisieren erhalten.": "განახლებისას თქვენი ჩანაწერები შენარჩუნდება.",
+  "Nach dem Hochladen bei GitHub dauert es 1–2 Minuten, bis die neue Version gefunden wird. Deine Einträge bleiben beim Aktualisieren erhalten.":
+    "GitHub-ზე ატვირთვის შემდეგ ახალი ვერსიის გამოჩენას 1–2 წუთი სჭირდება. განახლებისას თქვენი ჩანაწერები შენარჩუნდება.",
+
   // Als App speichern
   "Giosie als App speichern": "შეინახეთ Giosie აპად",
   "Dann startest du Giosie wie jede andere App über ein eigenes Symbol – auch ohne Internet.":
