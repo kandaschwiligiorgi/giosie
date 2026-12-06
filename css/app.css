@@ -182,6 +182,15 @@ main {
 .sync-card .btn.choice.on { border: 2px solid var(--brand); background: var(--brand-soft); }
 .sync-form { margin-top: 12px; padding: 2px 0 2px 12px; border-left: 3px solid var(--brand); }
 .sync-msg { margin-top: 10px; font-weight: 600; line-height: 1.35; }
+
+/* Als App speichern */
+.install-card { position: relative; border: 1px solid var(--brand); background: var(--brand-soft); }
+.install-card > b { display: block; padding-right: 36px; }
+.install-card .small { margin: 6px 0 10px; }
+.install-off {
+  position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); font-size: 16px; cursor: pointer;
+}
 .btn:disabled { opacity: .6; }
 .row2 { display: flex; gap: 10px; }
 .row2 .grow { flex: 1; min-width: 0; }

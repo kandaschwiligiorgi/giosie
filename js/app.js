@@ -1,7 +1,7 @@
 /* Giosie – Oberfläche */
 "use strict";
 
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 // syncMode: "" | "code" | "setup" (gewählter Weg beim Verbinden), syncErr: Fehler beim Verbinden (bleibt stehen)
 const ui = { page: "uebersicht", period: "all", edit: {}, form: {}, syncMode: "", syncErr: "", syncVal: { code: "", url: "" } };
 const $ = s => document.querySelector(s);
@@ -74,6 +74,43 @@ function updateSyncBadge() {
   b.title = label;
 }
 
+// ======================================================================
+// Als App speichern (Android: Knopf „Installieren“, iPhone: Hinweis auf Safari-Teilen-Menü)
+// ======================================================================
+const INSTALL_OFF_KEY = "giosie-install-hinweis-aus";
+let installEvt = null;
+const isStandalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();          // statt der kleinen Chrome-Leiste zeigt Giosie einen eigenen Knopf
+  installEvt = e;
+  if (ui.page === "uebersicht" && !isTyping()) render();
+});
+window.addEventListener("appinstalled", () => { installEvt = null; if (!isTyping()) render(); });
+
+function installCard() {
+  if (isStandalone() || storageGet(INSTALL_OFF_KEY)) return "";
+  if (!installEvt && !isIOS()) return "";
+  return `<section class="card install-card">
+    <button type="button" class="install-off" data-act="install-off" aria-label="${esc(tr("Ausblenden"))}">✕</button>
+    <b>📲 ${tr("Giosie als App speichern")}</b>
+    <p class="small">${tr("Dann startest du Giosie wie jede andere App über ein eigenes Symbol – auch ohne Internet.")}</p>
+    ${installEvt ? `<button type="button" class="btn primary block" data-act="install">${tr("Jetzt installieren")}</button>`
+      : `<p class="small"><b>${tr("Unten in Safari auf Teilen tippen (Quadrat mit Pfeil) → „Zum Home-Bildschirm“ → „Hinzufügen“.")}</b></p>`}
+  </section>`;
+}
+async function installApp() {
+  const e = installEvt;
+  if (!e) return;
+  installEvt = null;           // jede Anfrage lässt sich nur einmal benutzen
+  try {
+    e.prompt();
+    const c = await e.userChoice;
+    if (c && c.outcome === "accepted") toast(tr("Giosie wird installiert …"));
+  } catch (err) { /* Browser hat abgelehnt – über das Menü geht es trotzdem */ }
+  render();
+}
+
 /** Jahresauswahl – erst sichtbar, wenn es Einträge aus mehr als einem Jahr gibt */
 function periodChips() {
   const years = yearsInData();
@@ -87,7 +124,7 @@ const periodSuffix = () => (ui.period === "all" ? "" : " · " + ui.period);
 function renderOverview() {
   const s = summary(ui.period);
   const neg = s.gewinn < 0;
-  let h = periodChips();
+  let h = installCard() + periodChips();
 
   if (!alive().length) {
     h += `<section class="card welcome"><h2>${tr("Willkommen bei Giosie")}</h2>
@@ -304,7 +341,7 @@ function renderSyncCard() {
         <button type="button" class="btn primary block" data-act="sync-setup">🛠 ${tr("Einrichten und verbinden")}</button>${msg}</div>`;
     }
     return `<section class="card sync-card"><h2>🤝 ${tr("Mit dem Partner teilen")}</h2>
-      <p class="small">${tr("Du und dein Partner seht dieselben Einträge, jeder auf seinem iPhone. Die Daten liegen in einer gemeinsamen Google-Tabelle.")}</p>
+      <p class="small">${tr("Du und dein Partner seht dieselben Einträge, jeder auf seinem Handy (iPhone oder Android). Die Daten liegen in einer gemeinsamen Google-Tabelle.")}</p>
       ${nameField}
       <p class="choice-q">${tr("Wie möchtest du dich verbinden?")}</p>
       ${choice("code", "🔑", "Ich habe einen Code", "Dein Partner hat dir einen Code oder eine Einladung geschickt.")}
@@ -361,7 +398,7 @@ function renderData() {
         : tr("Deine Daten sind nur auf diesem Gerät gespeichert. Speichere regelmäßig eine Sicherung, z. B. in iCloud Drive.")}</p>
       <p class="small"><b>${last ? tr("Letzte Sicherung: {d}", { d: fmtDate(last.slice(0, 10)) }) : tr("Noch keine Sicherung gespeichert.")}</b></p>
       <button type="button" class="btn primary block" data-act="backup-json">💾 ${tr("Sicherung speichern (JSON)")}</button>
-      <p class="small">${tr("Tipp fürs iPhone: im Teilen-Menü „In Dateien sichern“ wählen.")}</p></section>
+      <p class="small">${tr("Tipp: Am iPhone im Teilen-Menü „In Dateien sichern“ wählen. Am Android-Handy landet die Datei im Ordner „Downloads“.")}</p></section>
 
     <section class="card"><h2>${tr("Tabelle für Excel")}</h2>
       <p class="small">${tr("Alle Einträge als Tabelle (CSV), z. B. für den Buchhalter. Öffnet sich in Excel oder Numbers.")}</p>
@@ -416,7 +453,7 @@ function showCopyBox(text, anchor) {
 
 /** „App mit Freunden teilen“: nur der Link zur App, keine Daten */
 function shareApp(anchor) {
-  const text = both("Giosie – Einnahmen und Ausgaben für den Maschinen-Import. Kostenlos, ohne Konto. Am iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm“:");
+  const text = both("Giosie – Einnahmen und Ausgaben für den Maschinen-Import. Kostenlos, ohne Konto. Den Link in Safari (iPhone) oder Chrome (Android) öffnen und als App speichern:");
   shareText({ title: "Giosie", text, url: appUrl() }, tr("Link kopiert – jetzt z. B. in WhatsApp einfügen."), anchor);
 }
 
@@ -425,8 +462,9 @@ function inviteText() {
   return [
     both("Einladung zu Giosie – unserer gemeinsamen App für Einnahmen und Ausgaben."),
     "",
-    both("1) App öffnen: am iPhone in Safari, dann Teilen → „Zum Home-Bildschirm“."),
+    both("1) Diesen Link in Safari (iPhone) oder Chrome (Android) öffnen:"),
     appUrl(),
+    both("Dann als App speichern – iPhone: Teilen → „Zum Home-Bildschirm“. Android: ⋮ → „App installieren“ oder „Zum Startbildschirm hinzufügen“."),
     "",
     both("2) Giosie über das neue Icon öffnen. Oben rechts ⚙ antippen → „Ich habe einen Code“ → diese ganze Nachricht einfügen → „Verbinden“."),
     "",
@@ -601,6 +639,11 @@ document.addEventListener("click", ev => {
     shareText({ text: inviteText() }, tr("Einladung kopiert – jetzt z. B. in WhatsApp einfügen."), el);
   } else if (act === "share-app") {
     shareApp(el);
+  } else if (act === "install") {
+    installApp();
+  } else if (act === "install-off") {
+    storageSet(INSTALL_OFF_KEY, "1");
+    render();
   } else if (act === "sync-off") {
     syncDisconnect();
   } else if (act === "backup-json") {

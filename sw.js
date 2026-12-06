@@ -1,6 +1,6 @@
 /* Giosie Service Worker: macht die App offline nutzbar.
  * Bei jedem Update die Versionsnummer unten erhöhen, damit das iPhone die neuen Dateien holt. */
-const CACHE = "giosie-v1.2.0";
+const CACHE = "giosie-v1.3.0";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "css/app.css",
   "js/i18n.js", "js/store.js", "js/sync.js", "js/app.js",

@@ -159,8 +159,8 @@ const I18N = {
   "Letzte Sicherung: {d}": "ბოლო სარეზერვო ასლი: {d}",
   "Noch keine Sicherung gespeichert.": "სარეზერვო ასლი ჯერ არ არის შენახული.",
   "Sicherung speichern (JSON)": "სარეზერვო ასლის შენახვა (JSON)",
-  "Tipp fürs iPhone: im Teilen-Menü „In Dateien sichern“ wählen.":
-    "რჩევა iPhone-ისთვის: გაზიარების მენიუში აირჩიეთ „Save to Files“ / „In Dateien sichern“.",
+  "Tipp: Am iPhone im Teilen-Menü „In Dateien sichern“ wählen. Am Android-Handy landet die Datei im Ordner „Downloads“.":
+    "რჩევა: iPhone-ზე გაზიარების მენიუში აირჩიეთ „Save to Files“. Android-ზე ფაილი შეინახება საქაღალდეში „Downloads“ („ჩამოტვირთვები“).",
   "Tabelle für Excel": "ცხრილი Excel-ისთვის",
   "Alle Einträge als Tabelle (CSV), z. B. für den Buchhalter. Öffnet sich in Excel oder Numbers.":
     "ყველა ჩანაწერი ცხრილის სახით (CSV), მაგ. ბუღალტრისთვის. იხსნება Excel-ში ან Numbers-ში.",
@@ -194,8 +194,8 @@ const I18N = {
 
   // Mit dem Partner teilen (Abgleich)
   "Mit dem Partner teilen": "პარტნიორთან გაზიარება",
-  "Du und dein Partner seht dieselben Einträge, jeder auf seinem iPhone. Die Daten liegen in einer gemeinsamen Google-Tabelle.":
-    "თქვენ და თქვენი პარტნიორი ხედავთ ერთსა და იმავე ჩანაწერებს, თითოეული საკუთარ iPhone-ზე. მონაცემები ინახება საერთო Google-ის ცხრილში.",
+  "Du und dein Partner seht dieselben Einträge, jeder auf seinem Handy (iPhone oder Android). Die Daten liegen in einer gemeinsamen Google-Tabelle.":
+    "თქვენ და თქვენი პარტნიორი ხედავთ ერთსა და იმავე ჩანაწერებს, თითოეული საკუთარ ტელეფონზე (iPhone ან Android). მონაცემები ინახება საერთო Google-ის ცხრილში.",
   "Dein Name (steht bei deinen Einträgen)": "თქვენი სახელი (გამოჩნდება თქვენს ჩანაწერებთან)",
   "z. B. Gio": "მაგ. გიო",
   "Name gespeichert.": "სახელი შენახულია.",
@@ -237,8 +237,10 @@ const I18N = {
   // Nachrichten an andere (werden immer zweisprachig verschickt)
   "Einladung zu Giosie – unserer gemeinsamen App für Einnahmen und Ausgaben.":
     "მოწვევა Giosie-ში – ჩვენს საერთო აპში შემოსავლებისა და ხარჯებისთვის.",
-  "1) App öffnen: am iPhone in Safari, dann Teilen → „Zum Home-Bildschirm“.":
-    "1) გახსენით აპი: iPhone-ზე Safari-ში, შემდეგ Share (გაზიარება) → „Add to Home Screen“.",
+  "1) Diesen Link in Safari (iPhone) oder Chrome (Android) öffnen:":
+    "1) გახსენით ეს ბმული Safari-ში (iPhone) ან Chrome-ში (Android):",
+  "Dann als App speichern – iPhone: Teilen → „Zum Home-Bildschirm“. Android: ⋮ → „App installieren“ oder „Zum Startbildschirm hinzufügen“.":
+    "შემდეგ შეინახეთ აპად – iPhone: Share (გაზიარება) → „Add to Home Screen“. Android: ⋮ → „Install app“ ან „Add to Home screen“ (აპის დაყენება / მთავარ ეკრანზე დამატება).",
   "2) Giosie über das neue Icon öffnen. Oben rechts ⚙ antippen → „Ich habe einen Code“ → diese ganze Nachricht einfügen → „Verbinden“.":
     "2) გახსენით Giosie ახალი ხატულით. ზედა მარჯვენა კუთხეში დააჭირეთ ⚙ → „მაქვს კოდი“ → ჩასვით მთელი ეს შეტყობინება → „დაკავშირება“.",
   "Sprache oben rechts: DE / ქა": "ენა ზედა მარჯვენა კუთხეში: DE / ქა",
@@ -248,8 +250,18 @@ const I18N = {
   "Schick den Link zu Giosie, z. B. an Freunde oder Kollegen. Sie bekommen nur die leere App – deine Zahlen werden nicht mitgeschickt.":
     "გაუგზავნეთ Giosie-ს ბმული, მაგ. მეგობრებს ან კოლეგებს. ისინი მიიღებენ მხოლოდ ცარიელ აპს – თქვენი ციფრები არ იგზავნება.",
   "App mit Freunden teilen": "აპის გაზიარება მეგობრებთან",
-  "Giosie – Einnahmen und Ausgaben für den Maschinen-Import. Kostenlos, ohne Konto. Am iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm“:":
-    "Giosie – შემოსავლები და ხარჯები დანადგარების იმპორტისთვის. უფასოდ, ანგარიშის გარეშე. iPhone-ზე გახსენით Safari-ში → Share (გაზიარება) → „Add to Home Screen“:",
+  "Giosie – Einnahmen und Ausgaben für den Maschinen-Import. Kostenlos, ohne Konto. Den Link in Safari (iPhone) oder Chrome (Android) öffnen und als App speichern:":
+    "Giosie – შემოსავლები და ხარჯები დანადგარების იმპორტისთვის. უფასოდ, ანგარიშის გარეშე. გახსენით ბმული Safari-ში (iPhone) ან Chrome-ში (Android) და შეინახეთ აპად:",
+
+  // Als App speichern
+  "Giosie als App speichern": "შეინახეთ Giosie აპად",
+  "Dann startest du Giosie wie jede andere App über ein eigenes Symbol – auch ohne Internet.":
+    "შემდეგ Giosie-ს გახსნით, როგორც ნებისმიერ სხვა აპს, საკუთარი ხატულით – ინტერნეტის გარეშეც.",
+  "Jetzt installieren": "ახლავე დაყენება",
+  "Unten in Safari auf Teilen tippen (Quadrat mit Pfeil) → „Zum Home-Bildschirm“ → „Hinzufügen“.":
+    "Safari-ში ქვემოთ დააჭირეთ Share-ს (კვადრატი ისრით) → „Add to Home Screen“ → „Add“.",
+  "Ausblenden": "დამალვა",
+  "Giosie wird installiert …": "Giosie ყენდება …",
   "Link kopiert – jetzt z. B. in WhatsApp einfügen.": "ბმული დაკოპირდა – ახლა ჩასვით, მაგ. WhatsApp-ში.",
   "Verbindung trennen": "კავშირის გაწყვეტა",
   "Verbindung zum Partner trennen? Deine Einträge bleiben auf diesem Gerät, werden aber nicht mehr abgeglichen.":
