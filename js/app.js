@@ -1,8 +1,9 @@
 /* Giosie – Oberfläche */
 "use strict";
 
-const APP_VERSION = "1.1.0";
-const ui = { page: "uebersicht", period: "all", edit: {}, form: {} };
+const APP_VERSION = "1.2.0";
+// syncMode: "" | "code" | "setup" (gewählter Weg beim Verbinden), syncErr: Fehler beim Verbinden (bleibt stehen)
+const ui = { page: "uebersicht", period: "all", edit: {}, form: {}, syncMode: "", syncErr: "", syncVal: { code: "", url: "" } };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const RATE_EXAMPLE = { USD: "2,70", CNY: "0,37", EUR: "2,90" };
@@ -284,31 +285,60 @@ function renderSyncCard() {
   const nameField = `<label class="field"><span>${tr("Dein Name (steht bei deinen Einträgen)")}</span>
       <input type="text" id="syncName" value="${esc(SYNC.name || "")}" placeholder="${esc(tr("z. B. Gio"))}" maxlength="40" autocomplete="off"></label>`;
   if (!syncOn()) {
+    const m = ui.syncMode;
+    const msg = ui.syncErr ? `<p class="sync-state bad sync-msg" role="alert">⚠ ${esc(connectErrorText(m, ui.syncErr))}</p>` : "";
+    const choice = (mode, icon, label, sub) => `<button type="button" class="btn block choice${m === mode ? " on" : ""}" data-act="sync-mode" data-m="${mode}" aria-pressed="${m === mode}">
+        <span class="choice-icon">${icon}</span><span><b>${tr(label)}</b><small>${tr(sub)}</small></span></button>`;
+    let form = "";
+    if (m === "code") {
+      form = `<div class="sync-form">
+        <p class="small">${tr("Den Code bekommst du von deinem Partner, z. B. per WhatsApp. Er beginnt mit GIOSIE1:. Du kannst auch die ganze Nachricht einfügen.")}</p>
+        <label class="field"><span>${tr("Verbindungscode")}</span>
+          <textarea id="syncCode" rows="3" placeholder="GIOSIE1:…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(ui.syncVal.code)}</textarea></label>
+        <button type="button" class="btn primary block" data-act="sync-join">🔗 ${tr("Verbinden")}</button>${msg}</div>`;
+    } else if (m === "setup") {
+      form = `<div class="sync-form">
+        <p class="small">${tr("Nur für den, der die Google-Tabelle angelegt hat (Anleitung, Abschnitt 4). Hier kommt die Adresse der Web-App hinein, die Google beim Bereitstellen anzeigt – kein Code.")}</p>
+        <label class="field"><span>${tr("Adresse der Web-App (endet auf /exec)")}</span>
+          <input type="url" id="syncUrl" value="${esc(ui.syncVal.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <button type="button" class="btn primary block" data-act="sync-setup">🛠 ${tr("Einrichten und verbinden")}</button>${msg}</div>`;
+    }
     return `<section class="card sync-card"><h2>🤝 ${tr("Mit dem Partner teilen")}</h2>
       <p class="small">${tr("Du und dein Partner seht dieselben Einträge, jeder auf seinem iPhone. Die Daten liegen in einer gemeinsamen Google-Tabelle.")}</p>
       ${nameField}
-      <label class="field"><span>${tr("Verbindungscode (von deinem Partner)")}</span>
-        <textarea id="syncCode" rows="3" placeholder="GIOSIE1:…" autocomplete="off" spellcheck="false"></textarea></label>
-      <button type="button" class="btn primary block" data-act="sync-join">🔗 ${tr("Verbinden")}</button>
-      <details class="sync-setup"><summary>${tr("Erste Einrichtung mit Google-Tabelle (nur einmal)")}</summary>
-        <p class="small">${tr("Nur nötig, wenn noch niemand einen Verbindungscode hat. Wie es geht, steht in der Anleitung unter „Mit dem Partner teilen“.")}</p>
-        <label class="field"><span>${tr("Adresse der Web-App (endet auf /exec)")}</span>
-          <input type="url" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></label>
-        <button type="button" class="btn block" data-act="sync-setup">${tr("Einrichten und verbinden")}</button>
-      </details></section>`;
+      <p class="choice-q">${tr("Wie möchtest du dich verbinden?")}</p>
+      ${choice("code", "🔑", "Ich habe einen Code", "Dein Partner hat dir einen Code oder eine Einladung geschickt.")}
+      ${choice("setup", "🛠", "Erste Einrichtung (Google-Adresse)", "Du hast die Google-Tabelle selbst angelegt. Nur einmal nötig.")}
+      ${form}</section>`;
   }
   const err = SYNC.lastError && syncState.status !== "ok" && syncState.status !== "busy";
   return `<section class="card sync-card"><h2>🤝 ${tr("Mit dem Partner teilen")}</h2>
       <p class="sync-state ${err ? "bad" : "good"}">${err ? "⚠ " + esc(syncErrorText(SYNC.lastError)) : "✓ " + tr("Verbunden – Einträge werden automatisch abgeglichen.")}</p>
       <p class="small">${SYNC.lastSync ? tr("Zuletzt abgeglichen: {t}", { t: fmtTime(SYNC.lastSync) }) : ""}</p>
-      <button type="button" class="btn primary block" data-act="sync-now">🔄 ${tr("Jetzt abgleichen")}</button>
+      <button type="button" class="btn block" data-act="sync-now">🔄 ${tr("Jetzt abgleichen")}</button>
       ${nameField}
       <h3>${tr("Partner einladen")}</h3>
-      <p class="small">${tr("Schick deinem Partner diesen Code, z. B. per WhatsApp. Er fügt ihn in seiner Giosie-App unter Einstellungen → „Verbindungscode“ ein. Behandle den Code wie ein Passwort.")}</p>
-      <textarea id="syncCodeOut" class="code-out" rows="3" readonly>${esc(makeCode(SYNC.url, SYNC.key))}</textarea>
-      <button type="button" class="btn block" data-act="sync-share">📤 ${tr("Code teilen oder kopieren")}</button>
-      <button type="button" class="btn danger block" data-act="sync-off" style="margin-top:10px">${tr("Verbindung trennen")}</button>
+      <p class="small">${tr("Schick deinem Partner eine Einladung, z. B. per WhatsApp. Darin stehen der Link zur App, eine kurze Anleitung auf Deutsch und Georgisch und der Verbindungscode.")}</p>
+      <p class="small"><b>${tr("Der Code ist wie ein Passwort: nur an deinen Partner schicken.")}</b></p>
+      <button type="button" class="btn primary block" data-act="sync-invite">📤 ${tr("Einladung an Partner senden")}</button>
+      <details class="sync-setup"><summary>${tr("Nur den Verbindungscode anzeigen")}</summary>
+        <textarea id="syncCodeOut" class="code-out" rows="3" readonly>${esc(makeCode(SYNC.url, SYNC.key))}</textarea>
+        <button type="button" class="btn block" data-act="sync-share">📋 ${tr("Code teilen oder kopieren")}</button>
+      </details>
+      <button type="button" class="btn danger block" data-act="sync-off" style="margin-top:14px">${tr("Verbindung trennen")}</button>
     </section>`;
+}
+
+/** Fehlermeldung beim Verbinden – bleibt im Kasten stehen, bis man es erneut versucht */
+function connectErrorText(kind, code) {
+  if (code === "empty") return tr(kind === "setup" ? "Bitte die Adresse der Web-App einfügen." : "Bitte den Verbindungscode einfügen.");
+  if (code === "is-code") return tr("Das ist ein Verbindungscode, keine Adresse. Bitte oben „Ich habe einen Code“ wählen und ihn dort einfügen.");
+  if (code === "is-url") return tr("Das ist die Adresse der Web-App, kein Code. Bitte oben „Erste Einrichtung“ wählen und sie dort einfügen.");
+  // Schon eingerichtet: dann braucht dieses Gerät den Code des ersten Geräts
+  if (kind === "setup" && code === "auth") return tr("Dieses Google-Script ist schon mit einem anderen Gerät verbunden. Nimm dessen Verbindungscode.");
+  // Ist die Web-App nicht für „Jeder“ freigegeben, leitet Google auf die Anmeldeseite um → sieht aus wie kein Netz
+  if (code === "network") return tr("Keine Verbindung zum Google-Script. Bitte Internet prüfen und ob bei der Bereitstellung „Zugriff: Jeder“ eingestellt ist.");
+  return syncErrorText(code);
 }
 
 function renderData() {
@@ -316,6 +346,10 @@ function renderData() {
   const last = DB.meta.lastBackup;
   const shared = syncOn();
   return `${renderSyncCard()}
+    <section class="card"><h2>📲 ${tr("App weitergeben")}</h2>
+      <p class="small">${tr("Schick den Link zu Giosie, z. B. an Freunde oder Kollegen. Sie bekommen nur die leere App – deine Zahlen werden nicht mitgeschickt.")}</p>
+      <button type="button" class="btn primary block" data-act="share-app">📤 ${tr("App mit Freunden teilen")}</button></section>
+
     <section class="card"><h2>${tr("Sprache")}</h2>
       <div class="chips">
         <button type="button" class="chip${LANG === "de" ? " on" : ""}" data-act="lang" data-lang="de" lang="de">Deutsch</button>
@@ -349,43 +383,83 @@ function renderData() {
     <p class="footer small">Giosie · ${tr("Version {v}", { v: APP_VERSION })} · ${countLabel(alive().length)}</p>`;
 }
 
-/** Text teilen (iPhone: Teilen-Menü, z. B. WhatsApp) oder in die Zwischenablage kopieren */
-async function shareText(text) {
+/** Adresse dieser App (ohne index.html), z. B. https://name.github.io/giosie/ */
+function appUrl() { return location.origin + location.pathname.replace(/index\.html$/, ""); }
+
+/** Ein Text in beiden Sprachen (Deutsch, darunter Georgisch) – für Nachrichten an andere */
+function both(s, v) { return fill(s, v) + "\n" + fill(I18N[s] || s, v); }
+
+/**
+ * Text teilen (iPhone: Teilen-Menü, z. B. WhatsApp) oder am PC in die Zwischenablage kopieren.
+ * Geht beides nicht, erscheint der Text markiert unter dem Knopf (anchor) zum Selbst-Kopieren.
+ */
+async function shareText(data, copiedMsg, anchor) {
   const touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   if (touch && navigator.share) {
-    try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.share(data); return; } catch (e) { if (e && e.name === "AbortError") return; }
   }
-  try { await navigator.clipboard.writeText(text); toast(tr("Code kopiert.")); }
-  catch (e) {
-    const out = $("#syncCodeOut");
-    if (out) { out.focus(); out.select(); }
-    toast(tr("Code markiert – jetzt kopieren."));
+  const text = data.url ? data.text + "\n" + data.url : data.text;
+  try { await navigator.clipboard.writeText(text); toast(copiedMsg); }
+  catch (e) { showCopyBox(text, anchor); }
+}
+function showCopyBox(text, anchor) {
+  let box = $("#copyBox");
+  if (!box) {
+    box = document.createElement("textarea");
+    box.id = "copyBox"; box.className = "code-out"; box.rows = 7; box.readOnly = true;
+    if (anchor) anchor.insertAdjacentElement("afterend", box); else $("#main").prepend(box);
   }
+  box.value = text;
+  box.focus(); box.select();
+  toast(tr("Text markiert – jetzt kopieren."));
 }
 
-async function syncConnect(kind) {
-  const btn = document.querySelector(kind === "setup" ? '[data-act="sync-setup"]' : '[data-act="sync-join"]');
-  const value = kind === "setup" ? $("#syncUrl").value : $("#syncCode").value;
+/** „App mit Freunden teilen“: nur der Link zur App, keine Daten */
+function shareApp(anchor) {
+  const text = both("Giosie – Einnahmen und Ausgaben für den Maschinen-Import. Kostenlos, ohne Konto. Am iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm“:");
+  shareText({ title: "Giosie", text, url: appUrl() }, tr("Link kopiert – jetzt z. B. in WhatsApp einfügen."), anchor);
+}
+
+/** Einladung für den Partner: App-Link, Anleitung auf Deutsch und Georgisch, Code ganz am Ende */
+function inviteText() {
+  return [
+    both("Einladung zu Giosie – unserer gemeinsamen App für Einnahmen und Ausgaben."),
+    "",
+    both("1) App öffnen: am iPhone in Safari, dann Teilen → „Zum Home-Bildschirm“."),
+    appUrl(),
+    "",
+    both("2) Giosie über das neue Icon öffnen. Oben rechts ⚙ antippen → „Ich habe einen Code“ → diese ganze Nachricht einfügen → „Verbinden“."),
+    "",
+    both("Sprache oben rechts: DE / ქა"),
+    "",
+    makeCode(SYNC.url, SYNC.key),
+  ].join("\n");
+}
+
+async function syncConnect(kind, btn) {
+  const input = kind === "setup" ? $("#syncUrl") : $("#syncCode");
+  const value = input ? input.value : "";
+  ui.syncVal[kind === "setup" ? "url" : "code"] = value;
   const nameEl = $("#syncName");
   if (nameEl) { SYNC.name = nameEl.value.trim(); saveSync(); }
-  if (!String(value).trim()) {
-    toast(tr(kind === "setup" ? "Bitte die Adresse der Web-App einfügen." : "Bitte den Verbindungscode einfügen."), "error");
-    return;
-  }
-  if (btn) { btn.disabled = true; btn.textContent = tr("Verbinde …"); }
-  try {
-    await (kind === "setup" ? connectNew(value) : connectCode(value));
-    toast(tr("Verbunden! Ab jetzt werden die Einträge abgeglichen."));
-  } catch (e) {
-    // Ist die Web-App nicht für „Jeder“ freigegeben, leitet Google auf die Anmeldeseite um → sieht aus wie kein Netz
-    const msg = kind === "setup" && e.code === "auth"
-      ? tr("Dieses Google-Script ist schon mit einem anderen Gerät verbunden. Nimm dessen Verbindungscode.")
-      : e.code === "network"
-        ? tr("Keine Verbindung zum Google-Script. Bitte Internet prüfen und ob bei der Bereitstellung „Zugriff: Jeder“ eingestellt ist.")
-        : syncErrorText(e.code);
-    toast(msg, "error");
+  ui.syncErr = "";
+  // Häufige Verwechslung: Code ins Adressfeld oder Adresse ins Codefeld
+  if (!String(value).trim()) ui.syncErr = "empty";
+  else if (kind === "setup" && /GIOSIE1:/.test(value)) ui.syncErr = "is-code";
+  else if (kind !== "setup" && !/GIOSIE1:/.test(value) && /script\.google\.com/.test(value)) ui.syncErr = "is-url";
+  if (!ui.syncErr) {
+    if (btn) { btn.disabled = true; btn.textContent = tr("Verbinde …"); }
+    try {
+      await (kind === "setup" ? connectNew(value) : connectCode(value));
+      ui.syncMode = ""; ui.syncVal = { code: "", url: "" };
+      toast(tr("Verbunden! Ab jetzt werden die Einträge abgeglichen."));
+    } catch (e) {
+      ui.syncErr = e.code || "network";
+    }
   }
   render();
+  const m = document.querySelector(".sync-msg");
+  if (m && m.scrollIntoView) m.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 function syncDisconnect() {
@@ -485,6 +559,7 @@ document.addEventListener("click", ev => {
   if (!el) return;
   const act = el.dataset.act;
   if (act === "nav") {
+    if (el.dataset.page !== ui.page) ui.syncErr = "";
     ui.page = el.dataset.page;
     render();
     window.scrollTo(0, 0);
@@ -506,12 +581,26 @@ document.addEventListener("click", ev => {
     deleteEntry(el.dataset.id);
   } else if (act === "sync-now") {
     runSync(true).then(() => { if (ui.page === "daten" && !isTyping()) render(); });
+  } else if (act === "sync-mode") {
+    // Eingaben im anderen Feld merken, Fehlermeldung zurücksetzen
+    const c = $("#syncCode"), u = $("#syncUrl");
+    if (c) ui.syncVal.code = c.value;
+    if (u) ui.syncVal.url = u.value;
+    ui.syncMode = ui.syncMode === el.dataset.m ? "" : el.dataset.m;
+    ui.syncErr = "";
+    render();
+    const f = ui.syncMode && $(ui.syncMode === "code" ? "#syncCode" : "#syncUrl");
+    if (f && f.scrollIntoView) f.scrollIntoView({ block: "center", behavior: "smooth" });
   } else if (act === "sync-join") {
-    syncConnect("join");
+    syncConnect("join", el);
   } else if (act === "sync-setup") {
-    syncConnect("setup");
+    syncConnect("setup", el);
   } else if (act === "sync-share") {
-    shareText(makeCode(SYNC.url, SYNC.key));
+    shareText({ text: makeCode(SYNC.url, SYNC.key) }, tr("Code kopiert."), el);
+  } else if (act === "sync-invite") {
+    shareText({ text: inviteText() }, tr("Einladung kopiert – jetzt z. B. in WhatsApp einfügen."), el);
+  } else if (act === "share-app") {
+    shareApp(el);
   } else if (act === "sync-off") {
     syncDisconnect();
   } else if (act === "backup-json") {

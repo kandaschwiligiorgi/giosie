@@ -34,14 +34,19 @@ function makeCode(url, key) {
   return "GIOSIE1:" + btoa(JSON.stringify({ u: url, k: key })).replace(/=+$/, "");
 }
 function parseCode(code) {
-  const m = String(code || "").replace(/\s/g, "").match(/GIOSIE1:([A-Za-z0-9+/_-]+)/);
-  if (!m) return null;
-  try {
-    let b = m[1].replace(/-/g, "+").replace(/_/g, "/");
-    while (b.length % 4) b += "=";
-    const o = JSON.parse(atob(b));
-    if (validScriptUrl(o.u) && typeof o.k === "string" && o.k.length >= 20) return { url: o.u.trim(), key: o.k };
-  } catch (e) { /* kaputter Code */ }
+  const raw = String(code || "");
+  // Erst so, wie eingefügt (z. B. die ganze Einladung, Code in der letzten Zeile);
+  // dann ohne Leerzeichen/Umbrüche, falls der Code beim Kopieren umgebrochen wurde.
+  for (const s of [raw, raw.replace(/\s/g, "")]) {
+    const m = s.match(/GIOSIE1:([A-Za-z0-9+/_-]+)/);
+    if (!m) continue;
+    try {
+      let b = m[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b.length % 4) b += "=";
+      const o = JSON.parse(atob(b));
+      if (validScriptUrl(o.u) && typeof o.k === "string" && o.k.length >= 20) return { url: o.u.trim(), key: o.k };
+    } catch (e) { /* kaputter Code – nächster Versuch */ }
+  }
   return null;
 }
 

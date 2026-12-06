@@ -199,12 +199,22 @@ const I18N = {
   "Dein Name (steht bei deinen Einträgen)": "თქვენი სახელი (გამოჩნდება თქვენს ჩანაწერებთან)",
   "z. B. Gio": "მაგ. გიო",
   "Name gespeichert.": "სახელი შენახულია.",
-  "Verbindungscode (von deinem Partner)": "დაკავშირების კოდი (პარტნიორისგან)",
+  "Wie möchtest du dich verbinden?": "როგორ გსურთ დაკავშირება?",
+  "Ich habe einen Code": "მაქვს კოდი",
+  "Dein Partner hat dir einen Code oder eine Einladung geschickt.": "პარტნიორმა გამოგიგზავნათ კოდი ან მოწვევა.",
+  "Erste Einrichtung (Google-Adresse)": "პირველადი გამართვა (Google-ის მისამართი)",
+  "Du hast die Google-Tabelle selbst angelegt. Nur einmal nötig.": "Google-ის ცხრილი თქვენ თავად შექმენით. საჭიროა მხოლოდ ერთხელ.",
+  "Den Code bekommst du von deinem Partner, z. B. per WhatsApp. Er beginnt mit GIOSIE1:. Du kannst auch die ganze Nachricht einfügen.":
+    "კოდს პარტნიორისგან მიიღებთ, მაგ. WhatsApp-ით. ის იწყება GIOSIE1:-ით. შეგიძლიათ მთელი შეტყობინების ჩასმაც.",
+  "Verbindungscode": "დაკავშირების კოდი",
+  "Nur für den, der die Google-Tabelle angelegt hat (Anleitung, Abschnitt 4). Hier kommt die Adresse der Web-App hinein, die Google beim Bereitstellen anzeigt – kein Code.":
+    "მხოლოდ მისთვის, ვინც Google-ის ცხრილი შექმნა (ინსტრუქცია, ნაწილი 4). აქ ჩაისმება ვებ-აპლიკაციის მისამართი, რომელსაც Google განთავსებისას აჩვენებს – არა კოდი.",
+  "Das ist ein Verbindungscode, keine Adresse. Bitte oben „Ich habe einen Code“ wählen und ihn dort einfügen.":
+    "ეს დაკავშირების კოდია და არა მისამართი. გთხოვთ, ზემოთ აირჩიოთ „მაქვს კოდი“ და იქ ჩასვათ.",
+  "Das ist die Adresse der Web-App, kein Code. Bitte oben „Erste Einrichtung“ wählen und sie dort einfügen.":
+    "ეს ვებ-აპლიკაციის მისამართია და არა კოდი. გთხოვთ, ზემოთ აირჩიოთ „პირველადი გამართვა“ და იქ ჩასვათ.",
   "Verbinden": "დაკავშირება",
   "Verbinde …": "უკავშირდება …",
-  "Erste Einrichtung mit Google-Tabelle (nur einmal)": "პირველადი გამართვა Google-ის ცხრილით (მხოლოდ ერთხელ)",
-  "Nur nötig, wenn noch niemand einen Verbindungscode hat. Wie es geht, steht in der Anleitung unter „Mit dem Partner teilen“.":
-    "საჭიროა მხოლოდ მაშინ, თუ დაკავშირების კოდი ჯერ არავის აქვს. როგორ კეთდება, წერია ინსტრუქციაში, განყოფილებაში „Mit dem Partner teilen“.",
   "Adresse der Web-App (endet auf /exec)": "ვებ-აპლიკაციის მისამართი (ბოლოვდება /exec-ით)",
   "Einrichten und verbinden": "გამართვა და დაკავშირება",
   "Bitte den Verbindungscode einfügen.": "გთხოვთ, ჩასვათ დაკავშირების კოდი.",
@@ -214,11 +224,33 @@ const I18N = {
   "Zuletzt abgeglichen: {t}": "ბოლო სინქრონიზაცია: {t}",
   "Jetzt abgleichen": "ახლავე სინქრონიზაცია",
   "Partner einladen": "პარტნიორის მოწვევა",
-  "Schick deinem Partner diesen Code, z. B. per WhatsApp. Er fügt ihn in seiner Giosie-App unter Einstellungen → „Verbindungscode“ ein. Behandle den Code wie ein Passwort.":
-    "გაუგზავნეთ ეს კოდი პარტნიორს, მაგ. WhatsApp-ით. ის ჩასვამს მას თავის Giosie-ში: პარამეტრები → „დაკავშირების კოდი“. კოდს მოეპყარით, როგორც პაროლს.",
+  "Schick deinem Partner eine Einladung, z. B. per WhatsApp. Darin stehen der Link zur App, eine kurze Anleitung auf Deutsch und Georgisch und der Verbindungscode.":
+    "გაუგზავნეთ პარტნიორს მოწვევა, მაგ. WhatsApp-ით. მასში არის აპის ბმული, მოკლე ინსტრუქცია გერმანულად და ქართულად და დაკავშირების კოდი.",
+  "Der Code ist wie ein Passwort: nur an deinen Partner schicken.": "კოდი პაროლივითაა: გაუგზავნეთ მხოლოდ თქვენს პარტნიორს.",
+  "Einladung an Partner senden": "მოწვევის გაგზავნა პარტნიორისთვის",
+  "Einladung kopiert – jetzt z. B. in WhatsApp einfügen.": "მოწვევა დაკოპირდა – ახლა ჩასვით, მაგ. WhatsApp-ში.",
+  "Nur den Verbindungscode anzeigen": "მხოლოდ დაკავშირების კოდის ჩვენება",
   "Code teilen oder kopieren": "კოდის გაზიარება ან კოპირება",
   "Code kopiert.": "კოდი დაკოპირდა.",
-  "Code markiert – jetzt kopieren.": "კოდი მონიშნულია – ახლა დააკოპირეთ.",
+  "Text markiert – jetzt kopieren.": "ტექსტი მონიშნულია – ახლა დააკოპირეთ.",
+
+  // Nachrichten an andere (werden immer zweisprachig verschickt)
+  "Einladung zu Giosie – unserer gemeinsamen App für Einnahmen und Ausgaben.":
+    "მოწვევა Giosie-ში – ჩვენს საერთო აპში შემოსავლებისა და ხარჯებისთვის.",
+  "1) App öffnen: am iPhone in Safari, dann Teilen → „Zum Home-Bildschirm“.":
+    "1) გახსენით აპი: iPhone-ზე Safari-ში, შემდეგ Share (გაზიარება) → „Add to Home Screen“.",
+  "2) Giosie über das neue Icon öffnen. Oben rechts ⚙ antippen → „Ich habe einen Code“ → diese ganze Nachricht einfügen → „Verbinden“.":
+    "2) გახსენით Giosie ახალი ხატულით. ზედა მარჯვენა კუთხეში დააჭირეთ ⚙ → „მაქვს კოდი“ → ჩასვით მთელი ეს შეტყობინება → „დაკავშირება“.",
+  "Sprache oben rechts: DE / ქა": "ენა ზედა მარჯვენა კუთხეში: DE / ქა",
+
+  // App weitergeben
+  "App weitergeben": "აპის გაზიარება",
+  "Schick den Link zu Giosie, z. B. an Freunde oder Kollegen. Sie bekommen nur die leere App – deine Zahlen werden nicht mitgeschickt.":
+    "გაუგზავნეთ Giosie-ს ბმული, მაგ. მეგობრებს ან კოლეგებს. ისინი მიიღებენ მხოლოდ ცარიელ აპს – თქვენი ციფრები არ იგზავნება.",
+  "App mit Freunden teilen": "აპის გაზიარება მეგობრებთან",
+  "Giosie – Einnahmen und Ausgaben für den Maschinen-Import. Kostenlos, ohne Konto. Am iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm“:":
+    "Giosie – შემოსავლები და ხარჯები დანადგარების იმპორტისთვის. უფასოდ, ანგარიშის გარეშე. iPhone-ზე გახსენით Safari-ში → Share (გაზიარება) → „Add to Home Screen“:",
+  "Link kopiert – jetzt z. B. in WhatsApp einfügen.": "ბმული დაკოპირდა – ახლა ჩასვით, მაგ. WhatsApp-ში.",
   "Verbindung trennen": "კავშირის გაწყვეტა",
   "Verbindung zum Partner trennen? Deine Einträge bleiben auf diesem Gerät, werden aber nicht mehr abgeglichen.":
     "გაწყდეს კავშირი პარტნიორთან? თქვენი ჩანაწერები დარჩება ამ მოწყობილობაზე, მაგრამ აღარ მოხდება მათი სინქრონიზაცია.",
